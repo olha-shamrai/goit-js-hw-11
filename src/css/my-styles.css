@@ -154,6 +154,7 @@ button[type="submit"]:disabled {
 
 /* HTML: <div class="loader"></div> */
 .loader {
+    display: none;
     width: 50px;
     padding: 20px;
     aspect-ratio: 1;
