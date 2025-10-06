@@ -1,13 +1,13 @@
 import axios from "axios";
 
-const BASE_URL = "https://pixabay.com/api/";
-const API_KEY = "52629848-261c53034f3f85396bd8026ef";
+const BASE_URL = 'https://pixabay.com/api/';
+const API_KEY = '52629848-261c53034f3f85396bd8026ef';
 
 export function getImagesByQuery(query) {
     return axios
-        .get(baseUrl, {
+        .get(BASE_URL, {
             params: {
-                key: myApiKey,
+                key: API_KEY,
                 q: query,
                 image_type: 'photo',
                 orientation: 'horizontal',
@@ -16,7 +16,7 @@ export function getImagesByQuery(query) {
         })
         .then(res => res.data)
         .catch(error => {
-            console.log(error);
-            throw new Error(error);
+            console.error('Pixabay API error:', error);
+            throw error;
         });
 }

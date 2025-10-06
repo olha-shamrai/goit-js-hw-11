@@ -1,76 +1,76 @@
 import { getImagesByQuery } from "./js/pixabay-api.js";
-import { createGallery, clearGallery, showLoader, hideLoader } from "./js/render-functions.js";
+import {
+    createGallery,
+    clearGallery,
+    showLoader,
+    hideLoader,
+} from "./js/render-functions.js";
 
 import iziToast from "izitoast";
 import "izitoast/dist/css/iziToast.min.css";
 
-
-const form = document.querySelector('.form');
+const form = document.querySelector(".form");
 const searchBtn = document.querySelector('button[type="submit"]');
-
 const searchInput = document.querySelector('input[name="search-text"]');
 
-export async function OnSubmit(event) {
+async function onSubmit(event) {
     event.preventDefault();
 
     const userQuery = searchInput.value.trim();
 
-    if (userQuery === '') {
+    // 1️⃣ Перевірка на порожній запит
+    if (!userQuery) {
         iziToast.error({
-            title: '',
-            color: 'red',
-            message: '❌ Search field cannot be empty!',
-            position: 'topRight',
-            messageSize: '18',
+            message: "❌ Search field cannot be empty!",
+            color: "red",
+            position: "topRight",
+            messageSize: "18",
             icon: false,
             progressBar: false,
         });
-
-        form.reset();
-
         return;
-    } else {
-        clearGallery();
-        showLoader();
-        searchBtn.disabled = true;
     }
+
+    // 2️⃣ Очистити попередню галерею + показати loader
+    clearGallery();
+    showLoader();
+    searchBtn.disabled = true;
 
     try {
         const queryData = await getImagesByQuery(userQuery);
-        if (!queryData.hits.length) {
-            iziToast.error({
-                title: '',
-                color: 'red',
-                messageSize: '18',
-                icon: false,
-                maxWidth: '432px',
-                minHeight: '88px',
-                progressBar: false,
-                message:
-                    '❌ Sorry, there are no images matching your search query. Please try again!',
-                position: 'topRight',
-            });
 
+        // 3️⃣ Якщо API не повернуло результатів
+        if (!queryData.hits || queryData.hits.length === 0) {
+            iziToast.error({
+                message:
+                    "❌ Sorry, there are no images matching your search query. Please try again!",
+                color: "red",
+                position: "topRight",
+                messageSize: "18",
+                icon: false,
+                progressBar: false,
+            });
             return;
         }
+
+        // 4️⃣ Рендер галереї
         createGallery(queryData.hits);
-    } catch {
+    } catch (error) {
+        console.error("Network or API error:", error);
         iziToast.error({
-            title: '',
-            color: 'red',
-            messageSize: '18',
+            message: "❌ Sorry, Network Error",
+            color: "red",
+            position: "topRight",
+            messageSize: "18",
             icon: false,
             progressBar: false,
-            message: '❌ Sorry, network Error',
-            position: 'topRight',
         });
     } finally {
-        setTimeout(() => {
-            form.reset();
-        }, 1000);
-        searchBtn.disabled = false;
+        // 5️⃣ Очистити форму, сховати loader, увімкнути кнопку
+        form.reset();
         hideLoader();
+        searchBtn.disabled = false;
     }
 }
 
-form.addEventListener('submit', OnSubmit);
+form.addEventListener("submit", onSubmit);
